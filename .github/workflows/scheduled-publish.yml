@@ -1,0 +1,21 @@
+name: 年末記事の公開
+
+# 日付が来た記事を表示するため、GitHub Pagesを再ビルドする
+on:
+  schedule:
+    # 時刻はUTC。日本時間では12月31日の0:07、3:07、7:07にあたる
+    # 定期実行は遅延や欠落がありうるため、複数回実行する
+    - cron: '7 15,18,22 30 12 *'
+  workflow_dispatch:
+
+permissions:
+  pages: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pagesの再ビルドを要求
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${{ github.repository }}/pages/builds"
